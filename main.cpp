@@ -117,9 +117,53 @@ void printPath(pair<int,int> exitcell,
 // STUDENTS IMPLEMENT DFS HERE
 // Add arguments, return type, and logic
 // ----------------------------------------------------------
-// bool dfs(……) {
-//     // Your code here
-// }
+ bool dfs(int r, int c, const vector<vector<int>>& maze,   
+    vector<vector<bool>>& visited, // these three will change, so no "CONST"
+    vector<vector<int>>& parent_r,
+    vector<vector<int>>& parent_c, 
+    int exit_r, int exit_c) {
+        int N = maze.size(); // row 横
+        int M = maze[0].size(); // column 縦
+
+        if ( r < 0 || r >= N || c < 0 || c >= M){   // out of range
+            return false;
+        } else if(maze[r][c] == 1){ // if it is wall 
+            return false;
+        } else if(visited[r][c] == true){ // if it is already visited
+            return false;
+        }
+
+        visited[r][c] = true; // mark the current cell as visited
+        
+        if (r == exit_r && c == exit_c){
+            return true;
+        }
+
+        // check around
+        for (int i = 0; i < 4; i++){
+            int next_r = r + dr[i]; // next row
+            int next_c = c + dc[i]; // next column
+
+            // check parent will be fine or not 
+            if (next_r < 0 || next_r >= N || next_c < 0 || next_c >= M){
+                continue;
+            } else if (maze[next_r][next_c]== 1){
+                continue;
+            } else if (visited[next_r][next_c]){
+                continue;
+            }
+                
+            parent_r[next_r][next_c] = r; 
+            parent_c[next_r][next_c] = c;
+
+            // recursive
+            if (dfs(next_r, next_c, maze, visited, parent_r, parent_c, exit_r, exit_c)){
+                return true; // find the exit
+            } 
+        } 
+
+        return false;
+    }
 
 
 // ----------------------------------------------------------
@@ -151,25 +195,25 @@ int main() {
     printMaze(maze, ent_r, ent_c, exit_r, exit_c);
 
     // Students must use these
-    vector<vector<bool>> visited(N, vector<bool>(M, false));
-    vector<vector<int>> parent_r(N, vector<int>(M, -1));
-    vector<vector<int>> parent_c(N, vector<int>(M, -1));
+    vector<vector<bool>> visited(N, vector<bool>(M, false)); // this is the 2D array to check if it is visited
+    vector<vector<int>> parent_r(N, vector<int>(M, -1)); 
+    vector<vector<int>> parent_c(N, vector<int>(M, -1)); // these two arrow to keep where we came 
 
     // ------------------------------------------------------
     // STUDENT WORK:
     // Call your DFS, track visited, and fill parent_r and parent_c
     // ------------------------------------------------------
-    // bool found = dfs(ent_r, ent_c, maze, visited, parent_r, parent_c, exit_r, exit_c);
+    bool found = dfs(ent_r, ent_c, maze, visited, parent_r, parent_c, exit_r, exit_c);
 
     // ------------------------------------------------------
     // STUDENT WORK:
     // If found, print the path
     // ------------------------------------------------------
-    // if (found) {
-    //     printPath(exitcell, parent_r, parent_c, ent_r, ent_c);
-    // } else {
-    //     cout << "\nNo path exists.\n";
-    // }
+    if (found) {
+        printPath(exitcell, parent_r, parent_c, ent_r, ent_c);
+     } else {
+         cout << "\nNo path exists.\n";
+     }
 
     return 0;
 }
